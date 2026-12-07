@@ -9,7 +9,7 @@ class Solution {
         if(image[sr][sc]==parentColor) image[sr][sc]=color; //cell color changes to the given color of question
         visited[sr][sc]=true; //marked-visited
 
-        //cell for its neighbour cell
+        //call for its neighbour cell
         dfs(image,visited,sr+1,sc,color,row,col,originalColor);
         dfs(image,visited,sr-1,sc,color,row,col,originalColor);
         dfs(image,visited,sr,sc+1,color,row,col,originalColor);
