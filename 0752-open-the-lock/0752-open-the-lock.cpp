@@ -2,38 +2,52 @@ class Solution {
 public:
     int openLock(vector<string>& deadends, string target) {
         string start = "0000";
+
+        // seen contains deadends and combinations already added to the queue.
         set<string> seen(deadends.begin(), deadends.end());
 
-        if (seen.count(start)) return -1;
+        if (seen.find(start) != seen.end()) {
+            return -1;
+        }
 
         queue<string> q;
         seen.insert(start);
         q.push(start);
 
-        int level = 0;
+        int turns = 0;
 
         while (!q.empty()) {
-            int n = q.size();
+            int levelSize = q.size();
 
-            for (int k = 0; k < n; k++) {
-                string temp = q.front();
+            // Every combination in this level takes exactly 'turns' moves.
+            for (int k = 0; k < levelSize; k++) {
+                string current = q.front();
                 q.pop();
 
-                if (temp == target) return level;
+                if (current == target) {
+                    return turns;
+                }
 
                 for (int i = 0; i < 4; i++) {
-                    string inc = temp;
-                    string dec = temp;
+                    string inc = current;
+                    string dec = current;
 
-                    inc[i] = (temp[i] == '9') ? '0' : temp[i] + 1;
-                    dec[i] = (temp[i] == '0') ? '9' : temp[i] - 1;
+                    inc[i] = (current[i] == '9') ? '0' : current[i] + 1;
+                    dec[i] = (current[i] == '0') ? '9' : current[i] - 1;
 
-                    if (seen.insert(inc).second) q.push(inc);
-                    if (seen.insert(dec).second) q.push(dec);
+                    if (seen.find(inc) == seen.end()) {
+                        seen.insert(inc);
+                        q.push(inc);
+                    }
+
+                    if (seen.find(dec) == seen.end()) {
+                        seen.insert(dec);
+                        q.push(dec);
+                    }
                 }
             }
 
-            level++;
+            turns++;
         }
 
         return -1;
