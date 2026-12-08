@@ -1,110 +1,67 @@
 class Solution {
-private:
-
-    int bfs(vector<vector<int>>& grid,
-            
-            int row,
-            int col)
+    private:
+    int bfs(queue<pair<int,int>>&q,vector<vector<int>>& grid)
     {
-        queue<pair<int,int>> q;
-        for(int i=0;i<row;i++)
-        {
-            for(int j=0;j<col;j++)
-            {
-                if(grid[i][j] == 2)
-                {
-                    q.push({i,j});
-                    
-                }
-            }
-        }
+        vector<pair<int, int>> direction = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-        int minutes = 0;
-
+        int time = 0;
+        int row = grid.size();
+        int col = grid[0].size();
         while(!q.empty())
         {
             int size = q.size();
 
-            bool rotten = false;
-
-            for(int i=0;i<size;i++)
-            {
-                auto node = q.front();
+            for(int k=0;k<size;k++)
+            {//ye for look  1 min mein jitna orange rotten hoga by the currnt state rotten
+                
+                auto [i,j] = q.front();
                 q.pop();
 
-                int m = node.first; 
-                int n = node.second;
-
-                // down
-                if(m+1 >=0 && m+1 < row &&
-                   n >=0 && n < col &&
-                   grid[m+1][n] == 1)
+                for(auto [x,y]:direction)
                 {
-                    q.push({m+1,n});
-                    grid[m+1][n] = 2;
-                    rotten = true;
-                }
+                    int nx = i+x;
+                    int ny = j+y;
 
-                // up
-                if(m-1 >=0 && m-1 < row &&
-                   n >=0 && n < col &&
-                   grid[m-1][n] == 1)
-                {
-                    q.push({m-1,n});
-                    grid[m-1][n] = 2;
-                    rotten = true;
+                    if(nx>=0 && nx<row && ny>=0 && ny<col &&grid[nx][ny]==1)//fresh orange
+                    {
+                        grid[nx][ny] = 2;
+                        q.push({nx,ny});
+                    }
                 }
-
-                // right
-                if(m >=0 && m < row &&
-                   n+1 >=0 && n+1 < col &&
-                   grid[m][n+1] == 1)
-                {
-                    q.push({m,n+1});
-                    grid[m][n+1] = 2;
-                    rotten = true;
-                }
-
-                // left
-                if(m >=0 && m < row &&
-                   n-1 >=0 && n-1 < col &&
-                   grid[m][n-1] == 1)
-                {
-                    q.push({m,n-1});
-                    grid[m][n-1] = 2;
-                    rotten = true;
-                }
+                
             }
-            // minute increase only if something rotted
-            if(rotten)
-            {
-                minutes++;
-            }
+
+            if(!q.empty()) time++;
         }
-        // check fresh orange left or not
-        for(int i=0;i<row;i++)
-        {
-            for(int j=0;j<col;j++)
-            {
-                if(grid[i][j] == 1)
-                {
-                    return -1;
-                }
-            }
-        }
-
-        return minutes;
+        return time;
     }
-
 public:
-
     int orangesRotting(vector<vector<int>>& grid) {
 
-       
+        queue<pair<int,int>>q;//i,j
 
-        return bfs(grid,
+        for(int i=0;i<grid.size();i++)
+        {
+            for(int j=0;j<grid[0].size();j++)
+            {
+                if(grid[i][j]==2)//rotten
+                {
+                    q.push({i,j});
+                }
+            }
+        }
 
-                   grid.size(),
-                   grid[0].size());
+        int time = bfs(q,grid);
+
+        for(int i=0;i<grid.size();i++)
+        {
+            for(int j=0;j<grid[0].size();j++)
+            {
+                if(grid[i][j]==1)//found fresh
+                return -1;
+            }
+        }
+        return time;
+        
     }
 };
