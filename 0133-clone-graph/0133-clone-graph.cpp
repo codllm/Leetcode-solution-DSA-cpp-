@@ -21,27 +21,28 @@ public:
 
 class Solution {
     private:
-    Node* dfs(Node* node,unordered_map<Node*,Node*>& mpp)
+    Node* clone(Node* node,unordered_map<Node*,Node*>& mpp)
     {
-        //node mil gya toh return krdo
-        if(mpp.find(node)!=mpp.end()) return mpp[node];
+        if(mpp.find(node)!=mpp.end()) return mpp[node]; //alredy hve'it then just return it
 
-        //agar nhi mila toh
-        Node* newnode = new Node(node->val);
+        Node* newnode = new Node(node->val); //same node of diff mem created
 
-        mpp[node] = newnode;
+        mpp[node] = newnode; //created node srored in map
 
         for(auto v:node->neighbors)
         {
-            newnode->neighbors.push_back(dfs(v,mpp));     
+            newnode->neighbors.push_back(clone(v,mpp));     
         }
         return newnode;
+
     }
 public:
     Node* cloneGraph(Node* node) {
-        if(node==nullptr) return nullptr;
+
+        if (node == nullptr) return nullptr;
         unordered_map<Node*,Node*>mpp;
-        return dfs(node,mpp);
+
+        return clone(node,mpp);
         
     }
 };
