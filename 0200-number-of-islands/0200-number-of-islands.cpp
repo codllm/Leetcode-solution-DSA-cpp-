@@ -1,37 +1,40 @@
 class Solution {
     private:
-    void dfs(vector<vector<char>>& grid,int row,int col,int i,int j)
-    {       
-        if(i<0 || i>=row || j<0 || j>=col || grid[i][j]=='0') return;
-        //means out of boundary (boundary surrounded with the water)
-        grid[i][j] = '0';//chnage the sign of the grid with so it dont become part of answer
+    void dfs(vector<vector<char>>& grid,int i,int j,vector<vector<bool>>& visited,int row,int col)
+    {
 
-        dfs(grid,row,col,i-1,j);
-        dfs(grid,row,col,i+1,j);
-        dfs(grid,row,col,i,j-1);
-        dfs(grid,row,col,i,j+1);
+        if(i<0 || i>=row || j<0 || j>=col || grid[i][j]=='0' || visited[i][j]==true) return;
+
+        visited[i][j] = true;
+
+        dfs(grid,i+1,j,visited,row,col);
+        dfs(grid,i-1,j,visited,row,col);
+        dfs(grid,i,j+1,visited,row,col);
+        dfs(grid,i,j-1,visited,row,col);
+
     }
 public:
     int numIslands(vector<vector<char>>& grid) {
 
+        //dfs and mark as visited
         int row = grid.size();
         int col = grid[0].size();
+        vector<vector<bool>>visited(row,vector<bool>(col,false));
 
-        int island_count = 0;
-        for(int i=0;i<row;i++)
+        int count = 0;
+        for(int i=0;i<grid.size();i++)
         {
-            for(int j=0;j<col;j++)
+            for(int j=0;j<grid[0].size();j++)
             {
-                if(grid[i][j] == '1')
+                if(grid[i][j]=='1' && !visited[i][j])
                 {
-                    dfs(grid,row,col,i,j);
-                    island_count++;
+                    dfs(grid,i,j,visited,row,col);
+                    count+=1;
                 }
             }
         }
-
-        return island_count;
-       
+        return count;
+        
         
     }
 };
