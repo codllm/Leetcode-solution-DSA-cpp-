@@ -1,48 +1,43 @@
 class Solution {
     private:
-    bool iscycle(vector<vector<int>>& adj,int u,vector<bool>& visited,vector<bool>& recpath)
+    bool dfs(vector<vector<int>>& adj,int u,vector<int>& recpath)
     {
-        visited[u] = true;
-        recpath[u] = true;
-
+        //1--viisted // 0--unvisited // 2--recpath
+        recpath[u] = 2;
         for(auto v:adj[u])
         {
-            if(!visited[v])
+            if(recpath[v]==0)
             {
-                if(iscycle(adj,v,visited,recpath)) return true;
+                if(dfs(adj,v,recpath)) return true;
             }
-            else
-            {
-                if(recpath[v]) return true;
-            }
+            if(recpath[v]==2) return true;
         }
-        recpath[u] = false;
+
+        recpath[u] = 1;
         return false;
     }
 public:
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
 
-        //1.form directed-->graph
-        vector<vector<int>> adj(numCourses);
+        //given form graph
 
-        for(auto &p:prerequisites)
-        {
-            int v = p[0];
-            int u = p[1];
-            
-            adj[u].push_back(v);
+        vector<vector<int>>adj(numCourses);
+
+        for (const auto& prerequisite : prerequisites) {
+            int course = prerequisite[0];
+            int required = prerequisite[1];
+            adj[required].push_back(course);
         }
-
-        vector<bool>visited(numCourses,false);
+        vector<int>recpath(numCourses,0);
 
         for(int i=0;i<numCourses;i++)
         {
-            vector<bool>recpath(numCourses,false);
-            if(!visited[i])
+            if(recpath[i]==0)
             {
-                if(iscycle(adj,i,visited,recpath)) return false;
+                if(dfs(adj,i,recpath)) return false;
             }
         }
         return true;
+        
     }
 };
