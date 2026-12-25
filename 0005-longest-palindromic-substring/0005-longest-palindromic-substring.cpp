@@ -1,40 +1,48 @@
 class Solution {
-public:
-
-int palindromic(string &s, int left, int right)
-{
-    while(left >= 0 && right < s.size())
+    private:
+    int ispalindrome(string& s,int left,int right)
     {
-        if(s[left] != s[right]) break;
-        left--;
-        right++;
-    }
-
-    return right - left - 1;
-}
-
-string longestPalindrome(string s) {
-
-    int length = 0;
-    int start = 0;
-    int end = 0;
-
-    for(int i = 0; i < s.size(); i++)
-    {
-        int odd = palindromic(s, i, i);
-        int even = palindromic(s, i, i + 1);
-
-        int maxLen = max(odd, even);
-
-        if(maxLen > length)
+        while(left >=0 && right<s.size())
         {
-            length = maxLen;
-
-            start = i - (maxLen - 1) / 2;
-            end = i + maxLen / 2;
+            if(s[left] == s[right])
+            {
+                left--;
+                right++;
+            }
+            else break;
         }
-    }
 
-    return s.substr(start, end - start + 1);
-}
+        return right-left-1;
+    }
+public:
+    string longestPalindrome(string s) {
+
+        int maxLength = 0;
+        int left = 0;
+        int right = 0;
+        for(int i=0;i<s.size();i++)
+        {
+            //palindrome can-be of odd or even length also
+
+            int evenLength = ispalindrome(s,i,i-1);
+            int oddLength = ispalindrome(s,i,i);
+            if(maxLength < max(evenLength,oddLength))
+            {
+                maxLength = max(evenLength,oddLength);
+                if(evenLength < oddLength)
+                {
+                    left = i - (oddLength/2);
+                    right = i+(oddLength/2);
+                }
+                else
+                {
+                    left = i-(evenLength/2);
+                    right = i+(evenLength/2)-1; 
+                }
+            }
+        }
+
+        return s.substr(left,right-left+1);
+        
+    }
 };
